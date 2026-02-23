@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.env
+
+# Mitmproxy
+.mitmproxy/
+proxy_script.py
+video_links.jsonl
+
+# Downloads
+downloads/
+
+# Mac
+.DS_Store
+
+# Tool
+wx_video_download_v*

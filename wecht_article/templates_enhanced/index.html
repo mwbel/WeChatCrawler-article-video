@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>增强版公众号爬虫 - HTML+Word格式</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .format-badge {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: monospace;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 6px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .article-list {
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .article-item {
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .article-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .article-url {
+            color: #7f8c8d;
+            font-size: 11px;
+            word-break: break-all;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>增强版公众号爬虫 <span class="format-badge">HTML+Word</span></h1>
+        <p class="subtitle">自动侦察所有子链接 | 完美保留原文格式 | 双格式保存</p>
+
+        <div class="info-box">
+            <strong>💡 使用说明：</strong><br>
+            1. 输入公众号文章链接（每行一个）<br>
+            2. 系统会自动侦察并下载所有子链接文章<br>
+            3. 同时保存为HTML和Word两种格式<br>
+            4. 文件保存在项目的 articles_html/ 和 articles_word_from_html/ 文件夹
+        </div>
+
+        <div class="form-group">
+            <label for="urls">文章链接（每行一个）：</label>
+            <textarea id="urls" placeholder="https://mp.weixin.qq.com/s/...
+https://mp.weixin.qq.com/s/...
+https://mp.weixin.qq.com/s/..."></textarea>
+            <p class="hint">💡 提示：可以粘贴多个链接，系统会自动侦察所有子链接</p>
+        </div>
+
+        <button class="btn" onclick="startCrawl()" id="submitBtn">开始爬取</button>
+
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>正在爬取文章，请稍候...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <h3>✅ 爬取完成！</h3>
+            <div class="stat">
+                <span class="stat-label">总文章数</span>
+                <span class="stat-value" id="totalCount">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">HTML目录</span>
+                <span class="stat-value" id="htmlDir">articles_html/</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Word目录</span>
+                <span class="stat-value" id="wordDir">articles_word_from_html/</span>
+            </div>
+
+            <h3 style="margin-top: 20px;">📚 文章列表：</h3>
+            <div class="article-list" id="articleList"></div>
+        </div>
+    </div>
+
+    <script>
+        async function startCrawl() {
+            const urlsText = document.getElementById('urls').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const error = document.getElementById('error');
+
+            if (!urlsText) {
+                showError('请输入至少一个文章链接');
+                return;
+            }
+
+            const urls = urlsText.split('\n').map(url => url.trim()).filter(url => url);
+
+            if (urls.length === 0) {
+                showError('请输入有效的文章链接');
+                return;
+            }
+
+            // 显示加载状态
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            result.classList.remove('show');
+            error.classList.remove('show');
+
+            try {
+                const response = await fetch('http://localhost:5002/api/crawl_and_save', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ urls: urls })
+                });
+
+                const data = await response.json();
+
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+
+                if (data.success) {
+                    showResult(data.data);
+                } else {
+                    showError(data.error || '爬取失败');
+                }
+
+            } catch (err) {
+                loading.style.display = 'none';
+                submitBtn.disabled = false;
+                showError('网络错误: ' + err.message);
+            }
+        }
+
+        function showResult(data) {
+            const result = document.getElementById('result');
+            const articleList = document.getElementById('articleList');
+
+            document.getElementById('totalCount').textContent = data.total;
+            document.getElementById('htmlDir').textContent = data.html_dir;
+            document.getElementById('wordDir').textContent = data.word_dir;
+
+            // 显示文章列表
+            articleList.innerHTML = data.articles.map((article, index) => `
+                <div class="article-item">
+                    <div class="article-title">${index + 1}. ${article.title}</div>
+                    <div class="article-url">${article.url}</div>
+                </div>
+            `).join('');
+
+            result.classList.add('show');
+        }
+
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = '❌ ' + message;
+            error.classList.add('show');
+            setTimeout(() => {
+                error.classList.remove('show');
+            }, 5000);
+        }
+
+        // 示例链接
+        const exampleUrls = `https://mp.weixin.qq.com/s/wVdWJEKtSyCOYmEaY22Dkg
+https://mp.weixin.qq.com/s/sRhOfkRK1LmQXGUvpBGezQ
+https://mp.weixin.qq.com/s/vTL4TE96SDwOnJhFeXExVg`;
+
+        // 如果输入框为空，填充示例
+        if (!document.getElementById('urls').value.trim()) {
+            document.getElementById('urls').value = exampleUrls;
+        }
+    </script>
+</body>
+</html>
